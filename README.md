@@ -36,12 +36,12 @@ fast-job 是一个基于 PowerJob 的重写和重构版本，修改和扩展了�
 # 项目结构
 ```
 ├── LICENSE
-├── k-job-common // 各组件的公共依赖，开发者无需感知
-├── k-job-nameServer // server和worker的注册中心，提供负载均衡
-├── k-job-producer //普通Jar包，提供 OpenAPI，内置消息队列的异步发送
-├── k-job-server // 基于SpringBoot实现的调度服务器
-├── k-job-worker-boot-starter // kjob-worker 的 spring-boot-starter ，spring boot 应用可以通用引入该依赖一键接入 kjob-server 
-├── k-job-worker // 普通Jar包，接入kjob-server的应用需要依赖该Jar包
+├── fast-job-common // 各组件的公共依赖，开发者无需感知
+├── fast-job-nameServer // server和worker的注册中心，提供负载均衡
+├── fast-job-producer //普通Jar包，提供 OpenAPI，内置消息队列的异步发送
+├── fast-job-server // 基于SpringBoot实现的调度服务器
+├── fast-job-worker-boot-starter // kjob-worker 的 spring-boot-starter ，spring boot 应用可以通用引入该依赖一键接入 kjob-server 
+├── fast-job-worker // 普通Jar包，接入kjob-server的应用需要依赖该Jar包
 └── pom.xml
 ```
 # 特性
@@ -97,7 +97,7 @@ fast-job 是一个基于 PowerJob 的重写和重构版本，修改和扩展了�
 1. producer到server的消息丢失------失败或者超时则**依次遍历所有的server**，一定能保证消息抵达，不再阐述
 2. server的队列消息丢失（机器宕机）------持久化，采用同步刷盘策略，百分之百的可靠
 
-**持久化**：同步刷盘机制借鉴了rocketMQ的**mmap**和**commitLog/consumerQueue**设计，将磁盘的文件映射到内存进行读写，每次消息进来先存到buffer后触发刷盘，成功后执行写响应的回调；用consumerQueue文件作为队列，server定时pull消费消息，详细见k-job-server.consumer.DefaultMessageStore
+**持久化**：同步刷盘机制借鉴了rocketMQ的**mmap**和**commitLog/consumerQueue**设计，将磁盘的文件映射到内存进行读写，每次消息进来先存到buffer后触发刷盘，成功后执行写响应的回调；用consumerQueue文件作为队列，server定时pull消费消息，详细见fast-job-server.consumer.DefaultMessageStore
 ### 消息重试
 对于producer，前面提到，为了应对大量定时任务的场景，对于任务的操作，应全部是异步的，我们引入超时机制即可，当超过一定的时间未收到ack，或者返回错误响应，选择下一个server发起重试
 
@@ -118,3 +118,27 @@ fast-job 是一个基于 PowerJob 的重写和重构版本，修改和扩展了�
 ![img4.png](others%2Fimages%2Fimg4.png)
 ## 调度
 ![img5.png](others%2Fimages%2Fimg5.png)
+
+# 📝 变更日志 (Changelog)
+
+## [0.0.1-SNAPSHOT] - 2026-03-12
+
+### Added
+- ✨ 完整重命名项目从k-job到fast-job
+- ✨ 更新所有Maven配置和依赖
+- ✨ 重构Java包名结构
+
+### Changed
+- 🔄 公共模块：org.kjob.common → org.fastjob.common
+- 🔄 注册中心：org.kjob.nameserver → org.fastjob.nameserver
+- 🔄 生产者：org.kjob.producer → org.fastjob.producer
+- 🔄 服务端：org.kjob.server → org.fastjob.server
+- 🔄 Worker：org.kjob.worker → org.fastjob.worker
+- 🔄 Spring Boot Starter：org.kjob.starter → org.fastjob.starter
+
+### Technical Details
+详见各次提交记录：
+- 提交1: 初始化项目配置
+- 提交2-3: fast-job-common模块
+- 提交4-5: fast-job-nameServer模块
+- 提交6-14: fast-job-producer/server/worker/starter模块
